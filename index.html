@@ -6,7 +6,7 @@
 .w{max-width:640px;margin:0 auto;padding:16px 14px 40px}h1{font-size:21px;font-weight:800;margin:0}
 .up{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px;font-size:13.5px;color:#556070}
 button{font:inherit;font-weight:700;cursor:pointer;border:1.5px solid #c9d0da;background:#fff;color:#1c2430;border-radius:12px;min-height:44px;padding:6px 12px}
-#re{white-space:nowrap}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{flex:1 1 90px;font-size:16px}.tabs .on{background:#1f4e8c;border-color:#1f4e8c;color:#fff}
+#re{white-space:nowrap}.tabs{display:grid;gap:8px;margin-bottom:14px}.tabs button{font-size:16px;padding:6px 2px}.tabs .on{background:#1f4e8c;border-color:#1f4e8c;color:#fff}
 .c{background:#fff;border:1px solid #e1e5eb;border-radius:14px;padding:14px 12px;margin-bottom:14px}h2{font-size:17px;font-weight:800;margin:0 0 8px}h2 small{font-weight:500;font-size:13px;color:#556070;margin-left:6px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-size:12px;color:#556070;font-weight:500;padding:4px 3px;text-align:center;white-space:nowrap}
 td{padding:9px 3px;text-align:center;border-top:1px solid #e9ecf1;font-size:15px;white-space:nowrap}td.t{text-align:left;font-weight:700;white-space:normal;overflow-wrap:anywhere}th.t{text-align:left}
@@ -28,6 +28,7 @@ function calc(L){const n=L.teams.length,M=L.scores,tb=ts=>{const s={};ts.forEach
  const h=g=>{if(g.length<2)return g;const p=split(g,tb(g));return p.length===1?g.slice().sort((x,y)=>(all[y].f-all[y].a)-(all[x].f-all[x].a)||all[y].f-all[x].f||x-y):p.flatMap(h);};
  return split(Object.keys(all).map(Number),all).flatMap(h).map(t=>all[t]);}
 function draw(){if(!D)return;$('ti').textContent=D.title;document.title=D.title+' 結果';$('ut').textContent=D.updated+' 時点';
+ $('tb').style.gridTemplateColumns=`repeat(${Math.min(D.leagues.length,4)},1fr)`;
  $('tb').innerHTML=D.leagues.map((l,i)=>`<button class="${i===cur?'on':''}" data-i="${i}">${E(l.name)}</button>`).join('');
  const L=D.leagues[cur],n=L.teams.length,T=t=>E(L.teams[t-1]),done=Object.keys(L.scores).length,tot=n*(n-1)/2,fin=done===tot;
  const rk=done?calc(L).map((r,i)=>`<tr class="${fin&&!i?'top':''}"><td class="r">${i+1}</td><td class="t">${T(r.t)}</td><td class="p">${r.pt}</td><td>${r.w}-${r.d}-${r.l}</td><td>${r.f-r.a>0?'+':''}${r.f-r.a}</td></tr>`).join(''):'';
