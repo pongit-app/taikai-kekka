@@ -15,10 +15,11 @@ select{font:inherit;font-size:16px;font-weight:700;width:100%;min-height:44px;bo
 .m{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;border-top:1px solid #e9ecf1;padding:9px 0;font-size:15px}.m b{font-weight:800}.m .a{text-align:right}.m .s{text-align:center;font-variant-numeric:tabular-nums;font-weight:700;min-width:74px}
 .win{font-weight:800}.win::before{content:"○ ";color:#c22}.b .win::before,.m .b.win::before{content:none}.m .b.win::after{content:" ○";color:#c22}.dr{color:#556070}
 .n{font-size:12.5px;color:#556070;margin:8px 0 0}
+.tabs .i:not(.on){background:#eef1f5}dl{display:grid;grid-template-columns:auto 1fr;margin:0}dt,dd{margin:0;padding:10px 4px;border-top:1px solid #e9ecf1}dt{color:#556070;font-size:14px;padding-right:14px;white-space:nowrap}dd{font-weight:700;font-size:16px}dd small{display:block;font-weight:500;font-size:14px}
 </style></head><body><div class="w"><h1 id="ti"></h1><div class="up"><span id="ut"></span><button id="re">最新にする</button></div>
 <div class="tabs" id="tb"></div><div id="v"></div></div>
 <script>
-let D=null,cur=0,pick=0;const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D=null,I=null,cur=location.hash==='#info'?-1:0,pick=0;const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 順位: 勝点→勝ち→分け→負け→並んだチーム同士の直接対決→得失点差→合計得点（miracle_result_sheet.py と同じ） */
 function calc(L){const n=L.teams.length,M=L.scores,tb=ts=>{const s={};ts.forEach(t=>s[t]={t,w:0,d:0,l:0,pt:0,f:0,a:0});
  for(const k in M){const[a,b]=k.split('-').map(Number);if(!s[a]||!s[b])continue;let x=0,y=0;M[k].forEach(([p,q])=>{s[a].f+=p;s[a].a+=q;s[b].f+=q;s[b].a+=p;if(p>q)x++;else if(q>p)y++;});
@@ -28,8 +29,10 @@ function calc(L){const n=L.teams.length,M=L.scores,tb=ts=>{const s={};ts.forEach
  const h=g=>{if(g.length<2)return g;const p=split(g,tb(g));return p.length===1?g.slice().sort((x,y)=>(all[y].f-all[y].a)-(all[x].f-all[x].a)||all[y].f-all[x].f||x-y):p.flatMap(h);};
  return split(Object.keys(all).map(Number),all).flatMap(h).map(t=>all[t]);}
 function draw(){if(!D)return;$('ti').textContent=D.title;document.title=D.title+' 結果';$('ut').textContent=D.updated+' 時点';
- $('tb').style.gridTemplateColumns=`repeat(${Math.min(D.leagues.length,4)},1fr)`;
- $('tb').innerHTML=D.leagues.map((l,i)=>`<button class="${i===cur?'on':''}" data-i="${i}">${E(l.name)}</button>`).join('');
+ $('tb').style.gridTemplateColumns=`repeat(${Math.min(D.leagues.length+(I?1:0),4)},1fr)`;
+ $('tb').innerHTML=D.leagues.map((l,i)=>`<button class="${i===cur?'on':''}" data-i="${i}">${E(l.name)}</button>`).join('')+(I?`<button class="i ${cur<0?'on':''}" data-i="-1">大会要項</button>`:'');
+ if(cur<0&&!I)cur=0;
+ if(cur<0){$('v').innerHTML='<div class="c"><h2>大会要項</h2><dl>'+I.map(([k,v,m])=>`<dt>${E(k)}</dt><dd>${E(v)}${m?`<small>${E(m)}</small>`:''}</dd>`).join('')+'</dl></div>';return;}
  const L=D.leagues[cur],n=L.teams.length,T=t=>E(L.teams[t-1]),done=Object.keys(L.scores).length,tot=n*(n-1)/2,fin=done===tot;
  const rk=done?calc(L).map((r,i)=>`<tr class="${fin&&!i?'top':''}"><td class="r">${i+1}</td><td class="t">${T(r.t)}</td><td class="p">${r.pt}</td><td>${r.w}-${r.d}-${r.l}</td><td>${r.f-r.a>0?'+':''}${r.f-r.a}</td></tr>`).join(''):'';
  const ms=Object.entries(L.scores).map(([k,s])=>[...k.split('-').map(Number),s]).filter(m=>!pick||m[0]===pick||m[1]===pick).map(([a,b,s])=>{if(b===pick){[a,b]=[b,a];s=s.map(([x,y])=>[y,x]);}
@@ -40,5 +43,5 @@ function draw(){if(!D)return;$('ti').textContent=D.title;document.title=D.title+
  $('sl').onchange=e=>{pick=+e.target.value;draw();};}
 $('tb').onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;pick=0;draw();}};
 async function load(){try{const r=await fetch('results.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;D=await r.json();draw();}catch(_){$('ut').textContent=D?D.updated+' 時点（更新できませんでした）':'読み込めませんでした。電波を確認してください。';}}
-$('re').onclick=load;load();setInterval(()=>{if(!document.hidden)load();},120000);
+$('re').onclick=load;fetch('info.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(x=>{I=x;load();});setInterval(()=>{if(!document.hidden)load();},120000);
 </script></body></html>
